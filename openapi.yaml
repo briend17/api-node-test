@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: Jokes and Math API
+  version: 1.0.0
+  description: REST API for jokes and math utilities.
+servers:
+  - url: http://localhost:3000
+paths:
+  /jokes:
+    get:
+      summary: Get a random joke from the database
+      responses:
+        '200':
+          description: A random joke
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Joke'
+        '404':
+          description: No jokes available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create a new joke
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JokeInput'
+      responses:
+        '201':
+          description: Joke created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Joke'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /jokes/{value}:
+    get:
+      summary: Get a joke from an external source
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: Must be `chuck` or `dad`.
+          schema:
+            type: string
+            enum: [chuck, dad]
+      responses:
+        '200':
+          description: External joke
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalJoke'
+        '400':
+          description: Invalid source
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: External service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Update a joke by number
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: Joke id.
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JokeInput'
+      responses:
+        '200':
+          description: Joke updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Joke'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Joke not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a joke by number
+      parameters:
+        - name: value
+          in: path
+          required: true
+          description: Joke id.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '204':
+          description: Joke deleted
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Joke not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /math/lcm:
+    get:
+      summary: Least common multiple for a list of integers
+      parameters:
+        - name: numbers
+          in: query
+          required: true
+          schema:
+            type: string
+            example: 4,6,8
+      responses:
+        '200':
+          description: LCM result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MathResult'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /math/next:
+    get:
+      summary: Increment a number by one
+      parameters:
+        - name: number
+          in: query
+          required: true
+          schema:
+            type: integer
+            example: 7
+      responses:
+        '200':
+          description: Incremented result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MathResult'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Joke:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: A funny joke
+      required: [id, text]
+    ExternalJoke:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [chuck, dad]
+        text:
+          type: string
+      required: [source, text]
+    JokeInput:
+      type: object
+      properties:
+        text:
+          type: string
+      required: [text]
+    MathResult:
+      type: object
+      properties:
+        result:
+          type: integer
+      required: [result]
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
